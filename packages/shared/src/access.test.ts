@@ -2,7 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { canWatch, isListed, type AccessSubject } from './access.js';
 
 const now = new Date('2026-01-01T00:00:00Z');
-const base: AccessSubject = { visibility: 'unlisted', status: 'ready', expiresAt: null, hasPassword: false };
+const base: AccessSubject = {
+  visibility: 'unlisted',
+  status: 'ready',
+  expiresAt: null,
+  hasPassword: false,
+};
 const viewer = { isOwner: false, unlocked: false, now };
 const owner = { isOwner: true, unlocked: false, now };
 
@@ -19,8 +24,14 @@ describe('canWatch', () => {
   });
 
   it('blocks videos that are not ready', () => {
-    expect(canWatch({ ...base, status: 'processing' }, viewer)).toEqual({ allow: false, reason: 'not_found' });
-    expect(canWatch({ ...base, status: 'processing' }, owner)).toEqual({ allow: false, reason: 'not_ready' });
+    expect(canWatch({ ...base, status: 'processing' }, viewer)).toEqual({
+      allow: false,
+      reason: 'not_found',
+    });
+    expect(canWatch({ ...base, status: 'processing' }, owner)).toEqual({
+      allow: false,
+      reason: 'not_ready',
+    });
   });
 
   it('respects expiry for viewers only', () => {
@@ -49,6 +60,8 @@ describe('isListed', () => {
     expect(isListed(base, now)).toBe(false);
     expect(isListed({ ...base, visibility: 'public', hasPassword: true }, now)).toBe(false);
     expect(isListed({ ...base, visibility: 'public', status: 'processing' }, now)).toBe(false);
-    expect(isListed({ ...base, visibility: 'public', expiresAt: new Date('2025-01-01') }, now)).toBe(false);
+    expect(
+      isListed({ ...base, visibility: 'public', expiresAt: new Date('2025-01-01') }, now),
+    ).toBe(false);
   });
 });

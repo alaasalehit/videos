@@ -47,7 +47,12 @@ export default function Watch() {
     void load();
   }, [load]);
 
-  const title = state.kind === 'ready' ? state.video.title : state.kind === 'password' ? state.title : undefined;
+  const title =
+    state.kind === 'ready'
+      ? state.video.title
+      : state.kind === 'password'
+        ? state.title
+        : undefined;
   useEffect(() => {
     document.title = title ? `${title} · Video` : 'Video';
   }, [title]);
@@ -67,7 +72,10 @@ export default function Watch() {
     e.preventDefault();
     setBusy(true);
     try {
-      await api(`/api/watch/${encodeURIComponent(slug)}/unlock`, { method: 'POST', json: { password } });
+      await api(`/api/watch/${encodeURIComponent(slug)}/unlock`, {
+        method: 'POST',
+        json: { password },
+      });
       await load();
     } catch (err) {
       setState((s) => ({

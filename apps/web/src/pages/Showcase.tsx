@@ -36,7 +36,11 @@ export default function Showcase() {
       <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {items?.map((v) => (
           <Link key={v.slug} to={`/v/${v.slug}`} className="card overflow-hidden hover:shadow-md">
-            <img src={v.posterUrl} alt="" className="aspect-video w-full bg-zinc-200 object-cover dark:bg-zinc-800" />
+            <img
+              src={v.posterUrl}
+              alt=""
+              className="aspect-video w-full bg-zinc-200 object-cover dark:bg-zinc-800"
+            />
             <div className="p-3">
               <p className="font-medium">{v.title}</p>
               <p className="text-sm text-zinc-500">{formatDuration(v.durationMs)}</p>

@@ -152,7 +152,10 @@ export class Compositor {
     return ok;
   }
 
-  private drawCover(ctx: CanvasRenderingContext2D, img: CanvasImageSource & { width: number; height: number }) {
+  private drawCover(
+    ctx: CanvasRenderingContext2D,
+    img: CanvasImageSource & { width: number; height: number },
+  ) {
     const { width: W, height: H } = ctx.canvas;
     const s = Math.max(W / img.width, H / img.height);
     const w = img.width * s;

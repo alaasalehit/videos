@@ -3,7 +3,12 @@ import { useNavigate } from 'react-router-dom';
 import { ApiError, formatBytes, getCsrfToken } from '../lib/api';
 import { AudioChain } from '../recorder/audio';
 import { clearBackground, loadBackground, saveBackground } from '../recorder/bgStore';
-import { Compositor, DEFAULT_EFFECTS, type BackgroundMode, type Effects } from '../recorder/compositor';
+import {
+  Compositor,
+  DEFAULT_EFFECTS,
+  type BackgroundMode,
+  type Effects,
+} from '../recorder/compositor';
 import { loadSegmenter } from '../recorder/segmenter';
 import {
   DEFAULT_SETTINGS,
@@ -26,19 +31,28 @@ const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).p
 
 export default function Record() {
   const navigate = useNavigate();
-  const [settings, setSettings] = useState<RecorderSettings>(() => loadJSON('rec.settings', DEFAULT_SETTINGS));
+  const [settings, setSettings] = useState<RecorderSettings>(() =>
+    loadJSON('rec.settings', DEFAULT_SETTINGS),
+  );
   const [effects, setEffects] = useState<Effects>(() => loadJSON('rec.effects', DEFAULT_EFFECTS));
-  const [prompter, setPrompter] = useState<PrompterSettings>(() => loadJSON('rec.prompter', DEFAULT_PROMPTER));
+  const [prompter, setPrompter] = useState<PrompterSettings>(() =>
+    loadJSON('rec.prompter', DEFAULT_PROMPTER),
+  );
   const [tab, setTab] = useState<Tab>('setup');
   const [phase, setPhase] = useState<Phase>('setup');
-  const [devices, setDevices] = useState<{ cams: MediaDeviceInfo[]; mics: MediaDeviceInfo[] }>({ cams: [], mics: [] });
+  const [devices, setDevices] = useState<{ cams: MediaDeviceInfo[]; mics: MediaDeviceInfo[] }>({
+    cams: [],
+    mics: [],
+  });
   const [error, setError] = useState<string | null>(null);
   const [segState, setSegState] = useState<'off' | 'loading' | 'ready' | 'error'>('off');
   const [actual, setActual] = useState<{ w: number; h: number; fps: number } | null>(null);
   const [level, setLevel] = useState(0);
   const [elapsed, setElapsed] = useState(0);
   const [countdown, setCountdown] = useState(0);
-  const [recording, setRecording] = useState<{ blob: Blob; url: string; seconds: number } | null>(null);
+  const [recording, setRecording] = useState<{ blob: Blob; url: string; seconds: number } | null>(
+    null,
+  );
   const [title, setTitle] = useState('');
   const [trim, setTrim] = useState<{ start: number; end: number }>({ start: 0, end: 0 });
   const [progress, setProgress] = useState(0);
@@ -53,7 +67,10 @@ export default function Record() {
   const audioRef = useRef<AudioChain | null>(null);
   const recorderRef = useRef<MediaRecorder | null>(null);
   const chunksRef = useRef<Blob[]>([]);
-  const clockRef = useRef<{ startedAt: number; accumulated: number }>({ startedAt: 0, accumulated: 0 });
+  const clockRef = useRef<{ startedAt: number; accumulated: number }>({
+    startedAt: 0,
+    accumulated: 0,
+  });
   const abortRef = useRef<AbortController | null>(null);
   const genRef = useRef(0);
 
@@ -208,7 +225,8 @@ export default function Record() {
 
   async function onBgFile(file: File | undefined) {
     if (!file) return;
-    if (!file.type.startsWith('image/')) return setError('Choose an image file for the background.');
+    if (!file.type.startsWith('image/'))
+      return setError('Choose an image file for the background.');
     if (file.size > 15 * 1024 * 1024) return setError('Background image must be under 15 MB.');
     await saveBackground(file);
     await applyBgBlob(file);
@@ -235,7 +253,6 @@ export default function Record() {
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [settings.maxSeconds]);
 
   // ---------- recording ----------
@@ -353,7 +370,8 @@ export default function Record() {
   const left = settings.maxSeconds - elapsed;
   const set = <K extends keyof RecorderSettings>(k: K, v: RecorderSettings[K]) =>
     setSettings((s) => ({ ...s, [k]: v }));
-  const fx = <K extends keyof Effects>(k: K, v: Effects[K]) => setEffects((e) => ({ ...e, [k]: v }));
+  const fx = <K extends keyof Effects>(k: K, v: Effects[K]) =>
+    setEffects((e) => ({ ...e, [k]: v }));
 
   // ---------- UI ----------
   return (
@@ -361,7 +379,13 @@ export default function Record() {
       <section className="space-y-3">
         {phase === 'review' || phase === 'uploading' ? (
           <div className="aspect-video overflow-hidden rounded-xl bg-black">
-            <video ref={reviewRef} src={recording?.url} controls playsInline className="h-full w-full object-contain" />
+            <video
+              ref={reviewRef}
+              src={recording?.url}
+              controls
+              playsInline
+              className="h-full w-full object-contain"
+            />
           </div>
         ) : (
           <div
@@ -371,7 +395,11 @@ export default function Record() {
           >
             {/* compositor canvas is inserted here; overlays below are not recorded */}
             {prompter.enabled && (
-              <Teleprompter settings={prompter} running={phase === 'recording'} resetKey={phase === 'setup' ? 0 : 1} />
+              <Teleprompter
+                settings={prompter}
+                running={phase === 'recording'}
+                resetKey={phase === 'setup' ? 0 : 1}
+              />
             )}
             {phase === 'countdown' && (
               <div className="absolute inset-0 flex items-center justify-center bg-black/30 text-8xl font-bold text-white">
@@ -380,7 +408,9 @@ export default function Record() {
             )}
             {(phase === 'recording' || phase === 'paused') && (
               <div className="absolute top-3 left-3 flex items-center gap-2 rounded-full bg-black/60 px-3 py-1 text-sm font-medium text-white">
-                <span className={`h-2.5 w-2.5 rounded-full ${phase === 'recording' ? 'animate-pulse bg-red-500' : 'bg-yellow-400'}`} />
+                <span
+                  className={`h-2.5 w-2.5 rounded-full ${phase === 'recording' ? 'animate-pulse bg-red-500' : 'bg-yellow-400'}`}
+                />
                 {phase === 'paused' ? 'Paused' : 'REC'} {fmt(elapsed)}
                 <span className="text-white/60">/ {fmt(settings.maxSeconds)}</span>
               </div>
@@ -390,7 +420,10 @@ export default function Record() {
                 {Math.ceil(left)}s left
               </div>
             )}
-            <div className="absolute bottom-3 left-3 h-24 w-2 overflow-hidden rounded-full bg-black/50" title="Mic level">
+            <div
+              className="absolute bottom-3 left-3 h-24 w-2 overflow-hidden rounded-full bg-black/50"
+              title="Mic level"
+            >
               <div
                 className={`absolute bottom-0 w-full transition-[height] duration-75 ${level > 0.9 ? 'bg-red-500' : level > 0.7 ? 'bg-yellow-400' : 'bg-emerald-400'}`}
                 style={{ height: `${Math.round(level * 100)}%` }}
@@ -412,7 +445,11 @@ export default function Record() {
 
         <div className="flex flex-wrap items-center gap-2">
           {phase === 'setup' && (
-            <button className="btn btn-primary" onClick={() => void beginCountdown()} disabled={!actual}>
+            <button
+              className="btn btn-primary"
+              onClick={() => void beginCountdown()}
+              disabled={!actual}
+            >
               ● Start recording
             </button>
           )}
@@ -442,9 +479,14 @@ export default function Record() {
           {phase === 'uploading' && (
             <div className="flex w-full items-center gap-3">
               <div className="h-2 flex-1 overflow-hidden rounded-full bg-zinc-200 dark:bg-zinc-800">
-                <div className="h-full bg-rose-600 transition-[width]" style={{ width: `${Math.round(progress * 100)}%` }} />
+                <div
+                  className="h-full bg-rose-600 transition-[width]"
+                  style={{ width: `${Math.round(progress * 100)}%` }}
+                />
               </div>
-              <span className="w-20 text-right text-sm tabular-nums">{Math.round(progress * 100)}%</span>
+              <span className="w-20 text-right text-sm tabular-nums">
+                {Math.round(progress * 100)}%
+              </span>
               <button className="btn btn-ghost" onClick={() => abortRef.current?.abort()}>
                 Cancel
               </button>
@@ -502,9 +544,12 @@ export default function Record() {
                 </div>
               ))}
             </div>
-            {trim.end <= trim.start && <p className="text-sm text-red-600">Trim end must be after start.</p>}
+            {trim.end <= trim.start && (
+              <p className="text-sm text-red-600">Trim end must be after start.</p>
+            )}
             <p className="text-xs text-zinc-500">
-              Trimming is applied on the server while processing; the original recording is deleted afterwards.
+              Trimming is applied on the server while processing; the original recording is deleted
+              afterwards.
             </p>
           </div>
         )}
@@ -533,7 +578,12 @@ export default function Record() {
           {tab === 'setup' && (
             <>
               <Field label="Camera">
-                <select className="input" disabled={busy} value={settings.cameraId} onChange={(e) => set('cameraId', e.target.value)}>
+                <select
+                  className="input"
+                  disabled={busy}
+                  value={settings.cameraId}
+                  onChange={(e) => set('cameraId', e.target.value)}
+                >
                   <option value="">Default camera</option>
                   {devices.cams.map((d, i) => (
                     <option key={d.deviceId || i} value={d.deviceId}>
@@ -543,7 +593,12 @@ export default function Record() {
                 </select>
               </Field>
               <Field label="Microphone">
-                <select className="input" disabled={busy} value={settings.micId} onChange={(e) => set('micId', e.target.value)}>
+                <select
+                  className="input"
+                  disabled={busy}
+                  value={settings.micId}
+                  onChange={(e) => set('micId', e.target.value)}
+                >
                   <option value="">Default microphone</option>
                   {devices.mics.map((d, i) => (
                     <option key={d.deviceId || i} value={d.deviceId}>
@@ -554,7 +609,12 @@ export default function Record() {
               </Field>
               <div className="grid grid-cols-2 gap-3">
                 <Field label="Resolution">
-                  <select className="input" disabled={busy} value={settings.resolution} onChange={(e) => set('resolution', e.target.value as Resolution)}>
+                  <select
+                    className="input"
+                    disabled={busy}
+                    value={settings.resolution}
+                    onChange={(e) => set('resolution', e.target.value as Resolution)}
+                  >
                     {(Object.keys(RESOLUTIONS) as Resolution[]).map((r) => (
                       <option key={r} value={r}>
                         {r} ({RESOLUTIONS[r].label})
@@ -563,7 +623,12 @@ export default function Record() {
                   </select>
                 </Field>
                 <Field label="Frame rate">
-                  <select className="input" disabled={busy} value={settings.fps} onChange={(e) => set('fps', Number(e.target.value) as 24 | 30)}>
+                  <select
+                    className="input"
+                    disabled={busy}
+                    value={settings.fps}
+                    onChange={(e) => set('fps', Number(e.target.value) as 24 | 30)}
+                  >
                     <option value={24}>24 fps</option>
                     <option value={30}>30 fps</option>
                   </select>
@@ -571,14 +636,24 @@ export default function Record() {
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <Field label="Quality">
-                  <select className="input" disabled={busy} value={settings.quality} onChange={(e) => set('quality', e.target.value as Quality)}>
+                  <select
+                    className="input"
+                    disabled={busy}
+                    value={settings.quality}
+                    onChange={(e) => set('quality', e.target.value as Quality)}
+                  >
                     <option value="low">Low</option>
                     <option value="medium">Medium</option>
                     <option value="high">High</option>
                   </select>
                 </Field>
                 <Field label="Max length">
-                  <select className="input" disabled={busy} value={settings.maxSeconds} onChange={(e) => set('maxSeconds', Number(e.target.value))}>
+                  <select
+                    className="input"
+                    disabled={busy}
+                    value={settings.maxSeconds}
+                    onChange={(e) => set('maxSeconds', Number(e.target.value))}
+                  >
                     {[60, 90, 120, 180, 300, 600].map((s) => (
                       <option key={s} value={s}>
                         {fmt(s)}
@@ -588,8 +663,9 @@ export default function Record() {
                 </Field>
               </div>
               <p className="text-xs text-zinc-500">
-                Recording bitrate {(bitrateFor(settings.resolution, settings.quality) / 1e6).toFixed(1)} Mb/s. Videos are
-                compressed to 720p/480p after upload. Keep this tab visible while recording.
+                Recording bitrate{' '}
+                {(bitrateFor(settings.resolution, settings.quality) / 1e6).toFixed(1)} Mb/s. Videos
+                are compressed to 720p/480p after upload. Keep this tab visible while recording.
               </p>
             </>
           )}
@@ -609,12 +685,23 @@ export default function Record() {
                   ))}
                 </div>
               </Field>
-              {segState === 'loading' && <p className="text-xs text-zinc-500">Loading background model…</p>}
+              {segState === 'loading' && (
+                <p className="text-xs text-zinc-500">Loading background model…</p>
+              )}
               {segState === 'error' && (
-                <p className="text-xs text-red-600">Background effects are not available in this browser.</p>
+                <p className="text-xs text-red-600">
+                  Background effects are not available in this browser.
+                </p>
               )}
               {effects.background === 'blur' && (
-                <Slider label="Blur strength" min={2} max={30} value={effects.blurPx} onChange={(v) => fx('blurPx', v)} unit="px" />
+                <Slider
+                  label="Blur strength"
+                  min={2}
+                  max={30}
+                  value={effects.blurPx}
+                  onChange={(v) => fx('blurPx', v)}
+                  unit="px"
+                />
               )}
               {effects.background === 'image' && (
                 <div className="space-y-2">
@@ -635,19 +722,55 @@ export default function Record() {
                       Remove saved image
                     </button>
                   ) : (
-                    <p className="text-xs text-zinc-500">Upload an image (stored only in this browser). Until then, blur is used.</p>
+                    <p className="text-xs text-zinc-500">
+                      Upload an image (stored only in this browser). Until then, blur is used.
+                    </p>
                   )}
                 </div>
               )}
-              <Slider label="Brightness" min={50} max={150} value={effects.brightness} onChange={(v) => fx('brightness', v)} unit="%" />
-              <Slider label="Contrast" min={50} max={150} value={effects.contrast} onChange={(v) => fx('contrast', v)} unit="%" />
-              <Slider label="Saturation" min={0} max={200} value={effects.saturation} onChange={(v) => fx('saturation', v)} unit="%" />
-              <Slider label="Warmth" min={-50} max={50} value={effects.warmth} onChange={(v) => fx('warmth', v)} />
+              <Slider
+                label="Brightness"
+                min={50}
+                max={150}
+                value={effects.brightness}
+                onChange={(v) => fx('brightness', v)}
+                unit="%"
+              />
+              <Slider
+                label="Contrast"
+                min={50}
+                max={150}
+                value={effects.contrast}
+                onChange={(v) => fx('contrast', v)}
+                unit="%"
+              />
+              <Slider
+                label="Saturation"
+                min={0}
+                max={200}
+                value={effects.saturation}
+                onChange={(v) => fx('saturation', v)}
+                unit="%"
+              />
+              <Slider
+                label="Warmth"
+                min={-50}
+                max={50}
+                value={effects.warmth}
+                onChange={(v) => fx('warmth', v)}
+              />
               <label className="flex items-center gap-2 text-sm">
-                <input type="checkbox" checked={effects.mirror} onChange={(e) => fx('mirror', e.target.checked)} />
+                <input
+                  type="checkbox"
+                  checked={effects.mirror}
+                  onChange={(e) => fx('mirror', e.target.checked)}
+                />
                 Mirror image (the recording is mirrored too)
               </label>
-              <button className="btn btn-ghost w-full" onClick={() => setEffects({ ...DEFAULT_EFFECTS, background: effects.background })}>
+              <button
+                className="btn btn-ghost w-full"
+                onClick={() => setEffects({ ...DEFAULT_EFFECTS, background: effects.background })}
+              >
                 Reset adjustments
               </button>
             </>
@@ -671,11 +794,13 @@ export default function Record() {
                     style={{ width: `${Math.round(level * 100)}%` }}
                   />
                 </div>
-                <p className="text-xs text-zinc-500">Speak normally: aim for the green-to-yellow range.</p>
+                <p className="text-xs text-zinc-500">
+                  Speak normally: aim for the green-to-yellow range.
+                </p>
               </div>
               <p className="text-xs text-zinc-500">
-                Noise suppression, echo cancellation and auto gain are requested from the browser; a compressor evens out
-                loud and quiet parts.
+                Noise suppression, echo cancellation and auto gain are requested from the browser; a
+                compressor evens out loud and quiet parts.
               </p>
             </>
           )}
@@ -683,7 +808,11 @@ export default function Record() {
           {tab === 'prompter' && (
             <>
               <label className="flex items-center gap-2 text-sm">
-                <input type="checkbox" checked={prompter.enabled} onChange={(e) => setPrompter((p) => ({ ...p, enabled: e.target.checked }))} />
+                <input
+                  type="checkbox"
+                  checked={prompter.enabled}
+                  onChange={(e) => setPrompter((p) => ({ ...p, enabled: e.target.checked }))}
+                />
                 Show teleprompter (never recorded)
               </label>
               <textarea
@@ -692,9 +821,24 @@ export default function Record() {
                 value={prompter.text}
                 onChange={(e) => setPrompter((p) => ({ ...p, text: e.target.value }))}
               />
-              <Slider label="Scroll speed" min={0} max={100} value={prompter.speed} onChange={(v) => setPrompter((p) => ({ ...p, speed: v }))} />
-              <Slider label="Text size" min={14} max={48} value={prompter.fontSize} onChange={(v) => setPrompter((p) => ({ ...p, fontSize: v }))} unit="px" />
-              <p className="text-xs text-zinc-500">Scrolling starts when recording starts. Speed 0 = scroll manually.</p>
+              <Slider
+                label="Scroll speed"
+                min={0}
+                max={100}
+                value={prompter.speed}
+                onChange={(v) => setPrompter((p) => ({ ...p, speed: v }))}
+              />
+              <Slider
+                label="Text size"
+                min={14}
+                max={48}
+                value={prompter.fontSize}
+                onChange={(v) => setPrompter((p) => ({ ...p, fontSize: v }))}
+                unit="px"
+              />
+              <p className="text-xs text-zinc-500">
+                Scrolling starts when recording starts. Speed 0 = scroll manually.
+              </p>
             </>
           )}
         </div>
@@ -712,7 +856,14 @@ function Field({ label, children }: { label: string; children: ReactNode }) {
   );
 }
 
-function Slider(props: { label: string; min: number; max: number; value: number; onChange(v: number): void; unit?: string }) {
+function Slider(props: {
+  label: string;
+  min: number;
+  max: number;
+  value: number;
+  onChange(v: number): void;
+  unit?: string;
+}) {
   return (
     <label className="block space-y-1">
       <span className="flex justify-between">

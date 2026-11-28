@@ -10,7 +10,10 @@ import { hashPassword, requireOwner } from '../lib/auth.js';
 
 const idParams = z.object({ id: z.string().uuid() });
 
-export function toVideoDTO(v: VideoRow, extra: { progress?: number } = {}): VideoDTO & { progress?: number } {
+export function toVideoDTO(
+  v: VideoRow,
+  extra: { progress?: number } = {},
+): VideoDTO & { progress?: number } {
   return {
     id: v.id,
     slug: v.slug,
@@ -84,7 +87,8 @@ export async function videoRoutes(app: FastifyInstance) {
     if (input.title !== undefined) set.title = input.title;
     if (input.description !== undefined) set.description = input.description;
     if (input.visibility !== undefined) set.visibility = input.visibility;
-    if (input.expiresAt !== undefined) set.expiresAt = input.expiresAt ? new Date(input.expiresAt) : null;
+    if (input.expiresAt !== undefined)
+      set.expiresAt = input.expiresAt ? new Date(input.expiresAt) : null;
     if (input.watermark !== undefined) set.watermark = input.watermark || null;
     if (input.password !== undefined) {
       set.passwordHash = input.password ? await hashPassword(input.password) : null;

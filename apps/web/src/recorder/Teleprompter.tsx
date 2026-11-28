@@ -7,7 +7,12 @@ export interface PrompterSettings {
   fontSize: number;
 }
 
-export const DEFAULT_PROMPTER: PrompterSettings = { enabled: false, text: '', speed: 30, fontSize: 24 };
+export const DEFAULT_PROMPTER: PrompterSettings = {
+  enabled: false,
+  text: '',
+  speed: 30,
+  fontSize: 24,
+};
 
 /**
  * Scrolling notes overlay. It's a normal DOM element on top of the preview canvas,

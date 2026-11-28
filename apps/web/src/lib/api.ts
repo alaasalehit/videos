@@ -36,7 +36,9 @@ export async function api<T>(
   }
   if (!res.ok) {
     const code =
-      data && typeof data === 'object' && 'error' in data ? String(data.error) : `http_${res.status}`;
+      data && typeof data === 'object' && 'error' in data
+        ? String(data.error)
+        : `http_${res.status}`;
     throw new ApiError(res.status, code, data);
   }
   return data as T;

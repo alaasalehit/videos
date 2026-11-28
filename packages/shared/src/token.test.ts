@@ -37,7 +37,9 @@ describe('media tokens', () => {
     const t = signMediaToken(secret, claims);
     const [, sig] = t.split('.');
     const forged = `${Buffer.from(`vid_123.${now + 99999}.viewerABC`).toString('base64url')}.${sig}`;
-    expect(verifyMediaToken(secret, forged, { videoId: 'vid_123', nowSeconds: now }).ok).toBe(false);
+    expect(verifyMediaToken(secret, forged, { videoId: 'vid_123', nowSeconds: now }).ok).toBe(
+      false,
+    );
   });
 
   it('rejects malformed tokens', () => {

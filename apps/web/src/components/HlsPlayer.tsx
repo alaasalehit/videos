@@ -55,7 +55,9 @@ export default function HlsPlayer({ src, poster, watermark, refreshSrc, autoPlay
       } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
         video.src = url;
         if (startAt) {
-          video.addEventListener('loadedmetadata', () => (video.currentTime = startAt), { once: true });
+          video.addEventListener('loadedmetadata', () => (video.currentTime = startAt), {
+            once: true,
+          });
         }
         if (play) void video.play().catch(() => {});
       }

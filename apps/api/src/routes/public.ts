@@ -56,7 +56,9 @@ export async function publicRoutes(app: FastifyInstance) {
     const recent = await db
       .select({ id: views.id })
       .from(views)
-      .where(and(eq(views.videoId, videoId), eq(views.viewerId, viewer), gt(views.createdAt, since)))
+      .where(
+        and(eq(views.videoId, videoId), eq(views.viewerId, viewer), gt(views.createdAt, since)),
+      )
       .limit(1);
     if (recent.length) return;
     await db.insert(views).values({ videoId, viewerId: viewer });
@@ -75,14 +77,24 @@ export async function publicRoutes(app: FastifyInstance) {
     if (!v) return reply.code(404).send({ error: 'not_found' });
     const owner = isOwnerOf(req, v);
     const decision = canWatch(
-      { visibility: v.visibility, status: v.status, expiresAt: v.expiresAt, hasPassword: !!v.passwordHash },
+      {
+        visibility: v.visibility,
+        status: v.status,
+        expiresAt: v.expiresAt,
+        hasPassword: !!v.passwordHash,
+      },
       { isOwner: owner, unlocked: isUnlocked(req, v.id), now: new Date() },
     );
     if (!decision.allow) {
-      const code = { not_found: 404, expired: 410, password_required: 401, not_ready: 409 }[decision.reason];
+      const code = { not_found: 404, expired: 410, password_required: 401, not_ready: 409 }[
+        decision.reason
+      ];
       return reply
         .code(code)
-        .send({ error: decision.reason, ...(decision.reason === 'password_required' ? { title: v.title } : {}) });
+        .send({
+          error: decision.reason,
+          ...(decision.reason === 'password_required' ? { title: v.title } : {}),
+        });
     }
     const viewer = viewerId(req, reply);
     if (!owner) await countView(v.id, viewer);
@@ -184,7 +196,8 @@ export async function publicRoutes(app: FastifyInstance) {
       .map((line) => {
         const l = line.trim();
         if (!l) return line;
-        if (l.startsWith('#')) return line.replace(/URI="([^"?]+)"/g, (_m, uri: string) => `URI="${uri}${q}"`);
+        if (l.startsWith('#'))
+          return line.replace(/URI="([^"?]+)"/g, (_m, uri: string) => `URI="${uri}${q}"`);
         return `${l}${q}`;
       })
       .join('\n');
@@ -240,7 +253,11 @@ export async function publicRoutes(app: FastifyInstance) {
     const token = checkToken(req, reply, videoId);
     if (!token) return reply;
     if (!(await readyVideo(videoId))) return reply.code(404).send({ error: 'not_found' });
-    return sendPlaylist(reply, path.join(paths.videoDir(videoId), 'hls', variant, 'index.m3u8'), token);
+    return sendPlaylist(
+      reply,
+      path.join(paths.videoDir(videoId), 'hls', variant, 'index.m3u8'),
+      token,
+    );
   });
 
   app.get('/media/:videoId/:variant/:file', mediaOpts, async (req, reply) => {

@@ -16,7 +16,9 @@ const even = (n: number) => Math.max(2, Math.round(n / 2) * 2);
  * Pick renditions by the short side: 720p (+480p when the source is at least 720p).
  * Never upscale; keep the aspect ratio. Works for portrait video too.
  */
-export function planRenditions(p: Pick<ProbeResult, 'displayWidth' | 'displayHeight'>): RenditionPlan[] {
+export function planRenditions(
+  p: Pick<ProbeResult, 'displayWidth' | 'displayHeight'>,
+): RenditionPlan[] {
   const w = p.displayWidth;
   const h = p.displayHeight;
   const short = Math.min(w, h);
@@ -77,7 +79,9 @@ export async function transcodeToHls(o: TranscodeOptions): Promise<TranscodeResu
   const plan = planRenditions(o.probe);
   const start = o.trimStartSec && o.trimStartSec > 0 ? o.trimStartSec : 0;
   const end =
-    o.trimEndSec && o.trimEndSec > start ? Math.min(o.trimEndSec, o.probe.durationSec) : o.probe.durationSec;
+    o.trimEndSec && o.trimEndSec > start
+      ? Math.min(o.trimEndSec, o.probe.durationSec)
+      : o.probe.durationSec;
   const durationSec = Math.max(0.1, end - start);
   const fps = Math.min(30, Math.max(15, Math.round(o.probe.fps)));
   const audio = o.probe.hasAudio;
@@ -86,13 +90,26 @@ export async function transcodeToHls(o: TranscodeOptions): Promise<TranscodeResu
   await rm(o.outDir, { recursive: true, force: true });
   await mkdir(o.outDir, { recursive: true });
 
-  const split = plan.length > 1 ? `split=${plan.length}${plan.map((_, i) => `[s${i}]`).join('')};` : '';
+  const split =
+    plan.length > 1 ? `split=${plan.length}${plan.map((_, i) => `[s${i}]`).join('')};` : '';
   const filters = plan
-    .map((r, i) => `${plan.length > 1 ? `[s${i}]` : '[0:v]'}scale=${r.width}:${r.height}:flags=bicubic,setsar=1[v${i}]`)
+    .map(
+      (r, i) =>
+        `${plan.length > 1 ? `[s${i}]` : '[0:v]'}scale=${r.width}:${r.height}:flags=bicubic,setsar=1[v${i}]`,
+    )
     .join(';');
   const filterComplex = plan.length > 1 ? `[0:v]${split}${filters}` : filters;
 
-  const args: string[] = ['-n', String(o.nice), 'ffmpeg', '-hide_banner', '-nostdin', '-y', '-loglevel', 'error'];
+  const args: string[] = [
+    '-n',
+    String(o.nice),
+    'ffmpeg',
+    '-hide_banner',
+    '-nostdin',
+    '-y',
+    '-loglevel',
+    'error',
+  ];
   if (start > 0) args.push('-ss', start.toFixed(3));
   args.push('-i', o.input, '-t', durationSec.toFixed(3));
   args.push('-filter_complex', filterComplex);
@@ -101,21 +118,52 @@ export async function transcodeToHls(o: TranscodeOptions): Promise<TranscodeResu
     if (audio) args.push('-map', '0:a:0');
   });
   args.push(
-    '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '28', '-profile:v', 'high',
-    '-pix_fmt', 'yuv420p', '-r', String(fps), '-fps_mode', 'cfr',
-    '-force_key_frames', 'expr:gte(t,n_forced*4)', '-sc_threshold', '0',
+    '-c:v',
+    'libx264',
+    '-preset',
+    'veryfast',
+    '-crf',
+    '28',
+    '-profile:v',
+    'high',
+    '-pix_fmt',
+    'yuv420p',
+    '-r',
+    String(fps),
+    '-fps_mode',
+    'cfr',
+    '-force_key_frames',
+    'expr:gte(t,n_forced*4)',
+    '-sc_threshold',
+    '0',
   );
   plan.forEach((r, i) => {
     args.push(`-maxrate:v:${i}`, `${r.maxrateK}k`, `-bufsize:v:${i}`, `${r.maxrateK * 2}k`);
   });
   if (audio) args.push('-c:a', 'aac', '-b:a', '96k', '-ac', String(channels), '-ar', '48000');
   args.push(
-    '-f', 'hls', '-hls_time', '4', '-hls_playlist_type', 'vod',
-    '-hls_segment_type', 'fmp4', '-hls_flags', 'independent_segments',
-    '-hls_fmp4_init_filename', 'init.mp4',
-    '-hls_segment_filename', path.join(o.outDir, '%v', 'seg_%03d.m4s'),
-    '-var_stream_map', plan.map((r, i) => (audio ? `v:${i},a:${i},name:${r.name}` : `v:${i},name:${r.name}`)).join(' '),
-    '-progress', 'pipe:1', '-stats_period', '2',
+    '-f',
+    'hls',
+    '-hls_time',
+    '4',
+    '-hls_playlist_type',
+    'vod',
+    '-hls_segment_type',
+    'fmp4',
+    '-hls_flags',
+    'independent_segments',
+    '-hls_fmp4_init_filename',
+    'init.mp4',
+    '-hls_segment_filename',
+    path.join(o.outDir, '%v', 'seg_%03d.m4s'),
+    '-var_stream_map',
+    plan
+      .map((r, i) => (audio ? `v:${i},a:${i},name:${r.name}` : `v:${i},name:${r.name}`))
+      .join(' '),
+    '-progress',
+    'pipe:1',
+    '-stats_period',
+    '2',
     path.join(o.outDir, '%v', 'index.m3u8'),
   );
 
@@ -154,15 +202,37 @@ export async function transcodeToHls(o: TranscodeOptions): Promise<TranscodeResu
   return { renditions, durationSec, sizeBytes: await dirSize(o.outDir) };
 }
 
-export async function makeImages(input: string, dir: string, probe: ProbeResult, startSec: number, nice: number) {
+export async function makeImages(
+  input: string,
+  dir: string,
+  probe: ProbeResult,
+  startSec: number,
+  nice: number,
+) {
   const at = Math.min(startSec + 1, startSec + probe.durationSec / 2);
   const frame = async (file: string, width: number) => {
     await run(
       'nice',
       [
-        '-n', String(nice), 'ffmpeg', '-hide_banner', '-nostdin', '-y', '-loglevel', 'error',
-        '-ss', at.toFixed(3), '-i', input, '-frames:v', '1',
-        '-vf', `scale='min(${width},iw)':-2`, '-q:v', '4', path.join(dir, file),
+        '-n',
+        String(nice),
+        'ffmpeg',
+        '-hide_banner',
+        '-nostdin',
+        '-y',
+        '-loglevel',
+        'error',
+        '-ss',
+        at.toFixed(3),
+        '-i',
+        input,
+        '-frames:v',
+        '1',
+        '-vf',
+        `scale='min(${width},iw)':-2`,
+        '-q:v',
+        '4',
+        path.join(dir, file),
       ],
       { timeoutMs: 60_000 },
     );

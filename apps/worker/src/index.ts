@@ -33,7 +33,9 @@ const videoDir = (id: string) => path.join(env.DATA_DIR, 'v', id);
 
 async function processJob(job: Job<TranscodeJob>) {
   const { videoId, uploadId } = job.data;
-  const [video] = await sql<{ id: string; trim_start_ms: number | null; trim_end_ms: number | null }[]>`
+  const [video] = await sql<
+    { id: string; trim_start_ms: number | null; trim_end_ms: number | null }[]
+  >`
     select id, trim_start_ms, trim_end_ms from videos where id = ${videoId}`;
   if (!video) throw new UnrecoverableError('video row no longer exists');
   const input = uploadFile(uploadId);
@@ -81,7 +83,12 @@ async function processJob(job: Job<TranscodeJob>) {
 
   if (env.KEEP_ORIGINALS !== 'true') await rm(input, { force: true });
   log.info(
-    { videoId, seconds: (Date.now() - t0) / 1000, sizeBytes, renditions: result.renditions.map((r) => r.name) },
+    {
+      videoId,
+      seconds: (Date.now() - t0) / 1000,
+      sizeBytes,
+      renditions: result.renditions.map((r) => r.name),
+    },
     'transcode complete',
   );
 }
@@ -97,7 +104,10 @@ async function main() {
   worker.on('failed', async (job, err) => {
     if (!job) return;
     const final = job.attemptsMade >= (job.opts.attempts ?? 1) || err instanceof UnrecoverableError;
-    log.error({ videoId: job.data.videoId, attempt: job.attemptsMade, final, err: err.message }, 'transcode failed');
+    log.error(
+      { videoId: job.data.videoId, attempt: job.attemptsMade, final, err: err.message },
+      'transcode failed',
+    );
     if (final) {
       await sql`
         update videos set status = 'failed', error = ${err.message.slice(0, 1000)}, updated_at = now()

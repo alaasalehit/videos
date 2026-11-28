@@ -90,7 +90,12 @@ export async function uploadRoutes(app: FastifyInstance) {
     const [u] = await db.select().from(uploads).where(eq(uploads.id, id)).limit(1);
     if (!u) return reply.code(404).send({ error: 'not_found' });
     const size = await fileSize(paths.uploadFile(id));
-    return { uploadId: id, offset: Math.max(0, size), total: u.totalBytes, completed: !!u.completedAt };
+    return {
+      uploadId: id,
+      offset: Math.max(0, size),
+      total: u.totalBytes,
+      completed: !!u.completedAt,
+    };
   });
 
   /** Append one chunk at the given offset. Returns 409 with the real offset on mismatch. */
@@ -111,7 +116,8 @@ export async function uploadRoutes(app: FastifyInstance) {
       const file = paths.uploadFile(id);
       const current = await fileSize(file);
       if (current < 0) return reply.code(410).send({ error: 'upload expired' });
-      if (offset !== current) return reply.code(409).send({ error: 'offset_mismatch', offset: current });
+      if (offset !== current)
+        return reply.code(409).send({ error: 'offset_mismatch', offset: current });
       if (current + body.length > u.totalBytes) {
         return reply.code(413).send({ error: 'chunk exceeds declared size' });
       }
@@ -167,7 +173,11 @@ export async function uploadRoutes(app: FastifyInstance) {
       await db.update(uploads).set({ completedAt: new Date() }).where(eq(uploads.id, id));
       const [video] = await db
         .update(videos)
-        .set({ status: 'processing', durationMs: Math.round(info.durationSec * 1000), updatedAt: new Date() })
+        .set({
+          status: 'processing',
+          durationMs: Math.round(info.durationSec * 1000),
+          updatedAt: new Date(),
+        })
         .where(eq(videos.id, u.videoId))
         .returning();
       await queue.add('transcode', { videoId: u.videoId, uploadId: id }, { jobId: u.videoId });

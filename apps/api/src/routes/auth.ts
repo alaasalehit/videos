@@ -28,7 +28,11 @@ export async function authRoutes(app: FastifyInstance) {
         return reply.code(401).send({ error: 'invalid_credentials' });
       }
       const s = await createSession(db, user.id, config.SESSION_TTL_DAYS);
-      reply.setCookie(SESSION_COOKIE, s.token, cookieOptions(config, config.SESSION_TTL_DAYS * 86400));
+      reply.setCookie(
+        SESSION_COOKIE,
+        s.token,
+        cookieOptions(config, config.SESSION_TTL_DAYS * 86400),
+      );
       return { user: { email: user.email }, csrfToken: s.csrfToken };
     },
   );

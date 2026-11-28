@@ -21,7 +21,12 @@ const env = Object.fromEntries(
 let cookie = '';
 let csrf = '';
 async function call(path, init = {}) {
-  const headers = { origin: BASE, cookie, ...(csrf ? { 'x-csrf-token': csrf } : {}), ...init.headers };
+  const headers = {
+    origin: BASE,
+    cookie,
+    ...(csrf ? { 'x-csrf-token': csrf } : {}),
+    ...init.headers,
+  };
   const res = await fetch(BASE + path, { ...init, headers });
   const sc = res.headers.get('set-cookie');
   if (sc) cookie = sc.split(';')[0];
@@ -78,7 +83,10 @@ const t0 = Date.now();
 for (;;) {
   const v = await call(`/api/videos/${videoId}`);
   if (v.body.status === 'ready' || v.body.status === 'failed') {
-    console.log(`${v.body.status} after ${((Date.now() - t0) / 1000).toFixed(1)}s`, JSON.stringify(v.body, null, 2));
+    console.log(
+      `${v.body.status} after ${((Date.now() - t0) / 1000).toFixed(1)}s`,
+      JSON.stringify(v.body, null, 2),
+    );
     process.exit(v.body.status === 'ready' ? 0 : 1);
   }
   process.stdout.write(`\rprocessing ${v.body.progress ?? 0}%   `);

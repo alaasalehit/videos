@@ -97,7 +97,8 @@ export async function probe(file: string): Promise<ProbeResult> {
   if (!v || !v.width || !v.height) throw new Error('No video stream found');
   const a = streams.find((s) => s.codec_type === 'audio');
 
-  const rotRaw = v.side_data_list?.find((d) => typeof d.rotation === 'number')?.rotation ??
+  const rotRaw =
+    v.side_data_list?.find((d) => typeof d.rotation === 'number')?.rotation ??
     Number(v.tags?.rotate ?? 0);
   const rotation = ((Math.round(rotRaw) % 360) + 360) % 360;
   const swap = rotation === 90 || rotation === 270;

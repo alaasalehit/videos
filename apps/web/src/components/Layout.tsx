@@ -25,7 +25,10 @@ export default function Layout() {
             My videos
           </NavLink>
           <span className="ml-auto hidden text-sm text-zinc-500 sm:inline">{user?.email}</span>
-          <button className="btn btn-ghost ml-auto px-2 text-sm whitespace-nowrap sm:ml-0" onClick={() => void logout()}>
+          <button
+            className="btn btn-ghost ml-auto px-2 text-sm whitespace-nowrap sm:ml-0"
+            onClick={() => void logout()}
+          >
             Sign out
           </button>
         </div>

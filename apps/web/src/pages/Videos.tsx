@@ -109,7 +109,9 @@ export default function Videos() {
         <div>
           <h1 className="text-2xl font-semibold">My videos</h1>
           <p className="text-sm text-zinc-500">
-            {items ? `${items.length} video${items.length === 1 ? '' : 's'} · ${formatBytes(totalBytes)} on disk` : ' '}
+            {items
+              ? `${items.length} video${items.length === 1 ? '' : 's'} · ${formatBytes(totalBytes)} on disk`
+              : ' '}
           </p>
         </div>
         <div className="ml-auto flex gap-2">
@@ -120,7 +122,11 @@ export default function Videos() {
             className="hidden"
             onChange={(e) => void onFile(e.target.files?.[0])}
           />
-          <button className="btn btn-secondary" disabled={uploadPct !== null} onClick={() => fileRef.current?.click()}>
+          <button
+            className="btn btn-secondary"
+            disabled={uploadPct !== null}
+            onClick={() => fileRef.current?.click()}
+          >
             {uploadPct !== null ? `Uploading ${Math.round(uploadPct * 100)}%` : 'Upload file'}
           </button>
           <Link to="/record" className="btn btn-primary">
@@ -141,11 +147,20 @@ export default function Videos() {
 
       <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {items?.map((v) => (
-          <article key={v.id} className="card flex flex-col overflow-hidden" data-testid="video-card">
+          <article
+            key={v.id}
+            className="card flex flex-col overflow-hidden"
+            data-testid="video-card"
+          >
             <div className="relative aspect-video bg-zinc-200 dark:bg-zinc-800">
               {v.thumbnailUrl ? (
                 <a href={`/v/${v.slug}`} target="_blank" rel="noreferrer">
-                  <img src={v.thumbnailUrl} alt="" className="h-full w-full object-cover" loading="lazy" />
+                  <img
+                    src={v.thumbnailUrl}
+                    alt=""
+                    className="h-full w-full object-cover"
+                    loading="lazy"
+                  />
                 </a>
               ) : (
                 <div className="flex h-full items-center justify-center text-sm text-zinc-500">
@@ -159,7 +174,10 @@ export default function Videos() {
               )}
               {v.status === 'processing' && (
                 <div className="absolute inset-x-0 bottom-0 h-1 bg-black/20">
-                  <div className="h-full bg-rose-600 transition-[width]" style={{ width: `${v.progress ?? 0}%` }} />
+                  <div
+                    className="h-full bg-rose-600 transition-[width]"
+                    style={{ width: `${v.progress ?? 0}%` }}
+                  />
                 </div>
               )}
             </div>
@@ -185,22 +203,32 @@ export default function Videos() {
                 {v.hasPassword && <span title="Password protected">🔒 password</span>}
                 {v.expiresAt && (
                   <span title={new Date(v.expiresAt).toLocaleString()}>
-                    {new Date(v.expiresAt) < new Date() ? 'expired' : `until ${new Date(v.expiresAt).toLocaleDateString()}`}
+                    {new Date(v.expiresAt) < new Date()
+                      ? 'expired'
+                      : `until ${new Date(v.expiresAt).toLocaleDateString()}`}
                   </span>
                 )}
               </div>
               <p className="text-xs text-zinc-500">
-                {new Date(v.createdAt).toLocaleDateString()} · {v.viewCount} view{v.viewCount === 1 ? '' : 's'}
+                {new Date(v.createdAt).toLocaleDateString()} · {v.viewCount} view
+                {v.viewCount === 1 ? '' : 's'}
                 {v.sizeBytes ? ` · ${formatBytes(v.sizeBytes)}` : ''}
               </p>
               <div className="mt-auto flex flex-wrap gap-1 pt-2">
-                <button className="btn btn-secondary px-3 py-1.5" disabled={v.status !== 'ready'} onClick={() => void copyLink(v)}>
+                <button
+                  className="btn btn-secondary px-3 py-1.5"
+                  disabled={v.status !== 'ready'}
+                  onClick={() => void copyLink(v)}
+                >
                   Copy link
                 </button>
                 <button className="btn btn-ghost px-3 py-1.5" onClick={() => setEditing(v)}>
                   Edit
                 </button>
-                <button className="btn btn-ghost ml-auto px-3 py-1.5 text-red-600" onClick={() => void remove(v)}>
+                <button
+                  className="btn btn-ghost ml-auto px-3 py-1.5 text-red-600"
+                  onClick={() => void remove(v)}
+                >
                   Delete
                 </button>
               </div>
@@ -237,7 +265,15 @@ function toLocalInput(iso: string | null) {
   return new Date(d.getTime() - off).toISOString().slice(0, 16);
 }
 
-function EditDialog({ video, onClose, onSaved }: { video: Video; onClose(): void; onSaved(): Promise<void> }) {
+function EditDialog({
+  video,
+  onClose,
+  onSaved,
+}: {
+  video: Video;
+  onClose(): void;
+  onSaved(): Promise<void>;
+}) {
   const [title, setTitle] = useState(video.title);
   const [description, setDescription] = useState(video.description);
   const [visibility, setVisibility] = useState<Visibility>(video.visibility);
@@ -267,7 +303,11 @@ function EditDialog({ video, onClose, onSaved }: { video: Video; onClose(): void
           visibility,
           watermark: watermark.trim() || null,
           expiresAt: expires ? new Date(expires).toISOString() : null,
-          ...(passwordMode === 'set' ? { password } : passwordMode === 'clear' ? { password: null } : {}),
+          ...(passwordMode === 'set'
+            ? { password }
+            : passwordMode === 'clear'
+              ? { password: null }
+              : {}),
         },
       });
       await onSaved();
@@ -279,7 +319,10 @@ function EditDialog({ video, onClose, onSaved }: { video: Video; onClose(): void
   }
 
   return (
-    <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/50 p-4" onMouseDown={onClose}>
+    <div
+      className="fixed inset-0 z-40 flex items-center justify-center bg-black/50 p-4"
+      onMouseDown={onClose}
+    >
       <form
         onSubmit={submit}
         onMouseDown={(e) => e.stopPropagation()}
@@ -288,11 +331,22 @@ function EditDialog({ video, onClose, onSaved }: { video: Video; onClose(): void
         <h2 className="text-lg font-semibold">Edit video</h2>
         <label className="block space-y-1">
           <span className="label">Title</span>
-          <input className="input" required maxLength={200} value={title} onChange={(e) => setTitle(e.target.value)} />
+          <input
+            className="input"
+            required
+            maxLength={200}
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+          />
         </label>
         <label className="block space-y-1">
           <span className="label">Description (shown on the watch page)</span>
-          <textarea className="input min-h-24" maxLength={5000} value={description} onChange={(e) => setDescription(e.target.value)} />
+          <textarea
+            className="input min-h-24"
+            maxLength={5000}
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+          />
         </label>
         <div className="space-y-1">
           <span className="label">Visibility</span>
@@ -319,7 +373,12 @@ function EditDialog({ video, onClose, onSaved }: { video: Video; onClose(): void
         <label className="block space-y-1">
           <span className="label">Link expires (optional)</span>
           <div className="flex gap-2">
-            <input className="input" type="datetime-local" value={expires} onChange={(e) => setExpires(e.target.value)} />
+            <input
+              className="input"
+              type="datetime-local"
+              value={expires}
+              onChange={(e) => setExpires(e.target.value)}
+            />
             {expires && (
               <button type="button" className="btn btn-ghost" onClick={() => setExpires('')}>
                 Clear
@@ -330,10 +389,24 @@ function EditDialog({ video, onClose, onSaved }: { video: Video; onClose(): void
         <div className="space-y-1">
           <span className="label">Password {video.hasPassword ? '(currently set)' : '(none)'}</span>
           <div className="flex flex-wrap gap-3 text-sm">
-            {(['keep', 'set', ...(video.hasPassword ? ['clear'] : [])] as ('keep' | 'set' | 'clear')[]).map((m) => (
+            {(
+              ['keep', 'set', ...(video.hasPassword ? ['clear'] : [])] as (
+                'keep' | 'set' | 'clear'
+              )[]
+            ).map((m) => (
               <label key={m} className="flex items-center gap-1">
-                <input type="radio" checked={passwordMode === m} onChange={() => setPasswordMode(m)} />
-                {m === 'keep' ? 'Keep' : m === 'set' ? (video.hasPassword ? 'Change' : 'Set') : 'Remove'}
+                <input
+                  type="radio"
+                  checked={passwordMode === m}
+                  onChange={() => setPasswordMode(m)}
+                />
+                {m === 'keep'
+                  ? 'Keep'
+                  : m === 'set'
+                    ? video.hasPassword
+                      ? 'Change'
+                      : 'Set'
+                    : 'Remove'}
               </label>
             ))}
           </div>
@@ -360,7 +433,9 @@ function EditDialog({ video, onClose, onSaved }: { video: Video; onClose(): void
             value={watermark}
             onChange={(e) => setWatermark(e.target.value)}
           />
-          <span className="text-xs text-zinc-500">Shown over the player so a leaked copy can be traced.</span>
+          <span className="text-xs text-zinc-500">
+            Shown over the player so a leaked copy can be traced.
+          </span>
         </label>
         {error && <p className="text-sm text-red-600">{error}</p>}
         <div className="flex justify-end gap-2 pt-2">

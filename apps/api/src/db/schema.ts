@@ -58,7 +58,10 @@ export const videos = pgTable(
     /** bytes on disk for the processed HLS output */
     sizeBytes: bigint('size_bytes', { mode: 'number' }),
     originalSizeBytes: bigint('original_size_bytes', { mode: 'number' }),
-    renditions: jsonb('renditions').$type<Rendition[]>().notNull().default(sql`'[]'::jsonb`),
+    renditions: jsonb('renditions')
+      .$type<Rendition[]>()
+      .notNull()
+      .default(sql`'[]'::jsonb`),
     trimStart: integer('trim_start_ms'),
     trimEnd: integer('trim_end_ms'),
     expiresAt: ts('expires_at'),
