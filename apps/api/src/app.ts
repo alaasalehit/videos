@@ -13,6 +13,7 @@ import { healthRoutes } from './routes/health.js';
 import { authRoutes } from './routes/auth.js';
 import { uploadRoutes } from './routes/uploads.js';
 import { videoRoutes } from './routes/videos.js';
+import { publicRoutes } from './routes/public.js';
 import { SESSION_COOKIE, loadSession } from './lib/auth.js';
 
 export interface AppContext {
@@ -88,5 +89,6 @@ export async function buildApp(ctx: AppContext): Promise<FastifyInstance> {
   await app.register(authRoutes);
   await app.register(uploadRoutes);
   await app.register(videoRoutes);
+  await app.register(publicRoutes);
   return app;
 }
