@@ -10,6 +10,8 @@ import type { Db } from './db/index.js';
 import type { Paths } from './lib/paths.js';
 import type { TranscodeJob } from './lib/queue.js';
 import { healthRoutes } from './routes/health.js';
+import { authRoutes } from './routes/auth.js';
+import { SESSION_COOKIE, loadSession } from './lib/auth.js';
 
 export interface AppContext {
   config: Config;
@@ -65,14 +67,22 @@ export async function buildApp(ctx: AppContext): Promise<FastifyInstance> {
     return reply.code(status).send({ error: status >= 500 ? 'internal_error' : err.message });
   });
 
-  // CORS: the app is same-origin only. Reject cross-origin state-changing requests early.
+  // CORS: same-origin only (no CORS headers are ever sent). Reject cross-origin
+  // state-changing requests early as a second line of defence next to CSRF tokens.
+  const allowedOrigins = new Set([ctx.config.APP_ORIGIN, ...ctx.config.EXTRA_ORIGINS]);
   app.addHook('onRequest', async (req, reply) => {
     const origin = req.headers.origin;
-    if (origin && !['GET', 'HEAD', 'OPTIONS'].includes(req.method) && origin !== ctx.config.APP_ORIGIN) {
+    if (origin && !['GET', 'HEAD', 'OPTIONS'].includes(req.method) && !allowedOrigins.has(origin)) {
       return reply.code(403).send({ error: 'bad_origin' });
     }
   });
 
+  app.decorateRequest('user', null);
+  app.addHook('preHandler', async (req) => {
+    req.user = await loadSession(ctx.db, req.cookies[SESSION_COOKIE]);
+  });
+
   await app.register(healthRoutes);
+  await app.register(authRoutes);
   return app;
 }

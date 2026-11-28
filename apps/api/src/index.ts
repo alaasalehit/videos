@@ -1,5 +1,6 @@
 import { mkdir } from 'node:fs/promises';
 import { buildApp } from './app.js';
+import { seedOwner } from './lib/auth.js';
 import { loadConfig } from './config.js';
 import { createDb, runMigrations } from './db/index.js';
 import { makePaths } from './lib/paths.js';
@@ -15,6 +16,7 @@ async function main() {
   await mkdir(paths.uploadsDir, { recursive: true });
 
   const app = await buildApp({ config, db, redis, queue, paths });
+  await seedOwner(db, config, app.log);
 
   const shutdown = async () => {
     app.log.info('shutting down');

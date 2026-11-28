@@ -8,7 +8,21 @@ const bool = z
 const schema = z.object({
   NODE_ENV: z.enum(['development', 'production', 'test']).default('production'),
   PORT: z.coerce.number().int().default(3000),
-  APP_ORIGIN: z.string().url().default('http://127.0.0.1:8085'),
+  APP_ORIGIN: z
+    .string()
+    .url()
+    .default('http://127.0.0.1:8085')
+    .transform((u) => u.replace(/\/+$/, '')),
+  /** Extra origins allowed to POST (comma separated), e.g. http://127.0.0.1:8085 for local tests */
+  EXTRA_ORIGINS: z
+    .string()
+    .default('')
+    .transform((s) =>
+      s
+        .split(',')
+        .map((o) => o.trim().replace(/\/+$/, ''))
+        .filter(Boolean),
+    ),
   DATABASE_URL: z.string().min(1),
   REDIS_URL: z.string().min(1).default('redis://redis:6379'),
   SESSION_SECRET: z.string().min(32, 'SESSION_SECRET must be at least 32 characters'),
