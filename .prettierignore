@@ -1,0 +1,5 @@
+pnpm-lock.yaml
+dist
+data
+apps/api/drizzle
+apps/web/public/mediapipe
