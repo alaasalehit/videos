@@ -11,6 +11,10 @@
     "./token": {
       "types": "./dist/token.d.ts",
       "default": "./dist/token.js"
+    },
+    "./probe": {
+      "types": "./dist/probe.d.ts",
+      "default": "./dist/probe.js"
     }
   },
   "scripts": {
