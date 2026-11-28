@@ -2,6 +2,7 @@ let csrfToken: string | null = null;
 export const setCsrfToken = (t: string | null) => {
   csrfToken = t;
 };
+export const getCsrfToken = () => csrfToken;
 
 export class ApiError extends Error {
   constructor(

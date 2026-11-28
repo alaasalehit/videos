@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import Hls from 'hls.js';
+import Hls from 'hls.js/light';
 
 interface Props {
   src: string;
